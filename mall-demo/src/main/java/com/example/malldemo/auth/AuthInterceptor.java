@@ -1,6 +1,7 @@
 package com.example.malldemo.auth;
 import com.example.malldemo.exception.BusinessException;
 import jakarta.servlet.http.HttpServletRequest;
+import com.example.malldemo.auth.JwtUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -12,7 +13,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     public static final String ATTR_USER_ID = "currentUserId";
 
     @Autowired
-    private TokenStore tokenStore;
+    private JwtUtil jwtUtil;
 
     // Spring MVC 在调用 Controller 之前执行 preHandle，返回 true 表示继续处理请求。
     @Override
@@ -29,7 +30,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             throw new BusinessException(401, "未登录，请先登录");
         }
 
-        Long userId = tokenStore.resolve(authorization);
+        Long userId = jwtUtil.resolveUserId(authorization);
         if (userId == null) {
             throw new BusinessException(401, "登录已失效，请重新登录");
         }

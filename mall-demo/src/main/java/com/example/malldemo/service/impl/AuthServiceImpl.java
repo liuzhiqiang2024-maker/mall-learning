@@ -1,5 +1,5 @@
 package com.example.malldemo.service.impl;
-import com.example.malldemo.auth.TokenStore;
+import com.example.malldemo.auth.JwtUtil;
 import com.example.malldemo.dto.LoginDTO;
 import com.example.malldemo.dto.LoginVO;
 import com.example.malldemo.entity.User;
@@ -14,7 +14,7 @@ public class AuthServiceImpl  implements AuthService {
     @Autowired
     private UserMapper userMapper;
     @Autowired
-    private TokenStore tokenStore;
+    private JwtUtil jwtUtil;
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -28,7 +28,7 @@ public class AuthServiceImpl  implements AuthService {
             throw new BusinessException(401,"用户名或密码错误");
         }
         // 校验通过后，TokenStore 生成随机 token 并记录它对应的用户。
-        String token= tokenStore.issue(user.getId());
+        String token= jwtUtil.issue(user.getId(),user.getUsername());
 
         // LoginVO 只公开登录接口需要返回的字段，密码哈希留在服务端。
         LoginVO vo=new LoginVO();
