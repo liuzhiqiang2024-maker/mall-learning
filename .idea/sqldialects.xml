@@ -4,5 +4,6 @@
     <file url="file://$PROJECT_DIR$/mall-demo/src/main/java/com/example/malldemo/mapper/ProductMapper.java" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/mall-demo/src/main/resources/db/2026-11-26_add_order_snapshot.sql" dialect="MySQL" />
     <file url="file://$PROJECT_DIR$/mall-demo/src/main/resources/db/2026-11-30_add_orders_user_id_index.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/mall-demo/src/main/resources/db/2026-12-01_add_login_fail_table.sql" dialect="MySQL" />
   </component>
 </project>
