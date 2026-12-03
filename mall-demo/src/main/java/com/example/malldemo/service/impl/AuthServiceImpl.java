@@ -68,7 +68,7 @@ public class AuthServiceImpl  implements AuthService {
         // ④ 登录成功：清零，下次从 0 开始数
         loginFailMapper.clear(username);
 
-        String token = jwtUtil.issue(user.getId(), user.getUsername());
+        String token = jwtUtil.issue(user.getId(), user.getUsername(),user.getRole());
         LoginVO vo = new LoginVO();
         vo.setUserId(user.getId());
         vo.setUsername(user.getUsername());

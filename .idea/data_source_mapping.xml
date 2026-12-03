@@ -5,5 +5,6 @@
     <file url="file://$PROJECT_DIR$/mall-demo/src/main/resources/db/2026-11-26_add_order_snapshot.sql" value="f40dbaae-ba26-4518-8ef5-d0d6e58044a2" />
     <file url="file://$PROJECT_DIR$/mall-demo/src/main/resources/db/2026-11-30_add_orders_user_id_index.sql" value="f40dbaae-ba26-4518-8ef5-d0d6e58044a2" />
     <file url="file://$PROJECT_DIR$/mall-demo/src/main/resources/db/2026-12-01_add_login_fail_table.sql" value="f40dbaae-ba26-4518-8ef5-d0d6e58044a2" />
+    <file url="file://$PROJECT_DIR$/mall-demo/src/main/resources/db/2026-12-03_add_users_role.sql" value="f40dbaae-ba26-4518-8ef5-d0d6e58044a2" />
   </component>
 </project>

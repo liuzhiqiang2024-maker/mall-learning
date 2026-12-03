@@ -5,7 +5,7 @@
 
     <!-- User 是实体类型别名。MyBatis 将 #{username} 绑定为查询参数。 -->
     <select id="findByUsername" resultType="User">
-        select id, username, password, create_time
+        select id, username, password,role, create_time
         from users
         where username = #{username}
     </select>

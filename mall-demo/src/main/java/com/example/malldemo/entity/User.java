@@ -8,5 +8,6 @@ public class User {
     private String username;
     // 这里映射数据库中的密码哈希，登录响应使用 LoginVO。
     private String password;
+    private String role;
     private LocalDateTime createTime;
 }

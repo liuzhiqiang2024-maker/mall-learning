@@ -21,25 +21,26 @@ public class JwtUtil {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expireMillis = expireMinutes*60L*1000L;
     }
-    public String issue(Long userId,String username){
+    public String issue(Long userId,String username,String role){
         Date now = new Date();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("username",username)
+                .claim("role",role)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime()+expireMillis))
                 .signWith(key)
                 .compact();
     }
-    public Long resolveUserId(String token){
-        try{
-            Claims claims=Jwts.parser()
+    /** 解析 token，成功返回 Claims（含 subject、username、role），无效或过期返回 null。 */
+    public Claims parse(String token) {
+        try {
+            return Jwts.parser()
                     .verifyWith(key)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-            return Long.valueOf(claims.getSubject());
-        }catch (JwtException|IllegalArgumentException e){
+        } catch (JwtException | IllegalArgumentException e) {
             return null;
         }
     }
