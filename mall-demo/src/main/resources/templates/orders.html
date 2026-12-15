@@ -29,11 +29,22 @@
         .logout button { background: none; border: none; color: #5b7ce8; cursor: pointer;
             font-size: 14px; padding: 0; }
         .logout button:hover { text-decoration: underline; }
-
+        .op { display: inline; }
+        .mini { padding: 4px 10px; font-size: 12px; border-radius: 4px; cursor: pointer;
+            border: 1px solid #ddd; background: #fff; margin-right: 6px; }
+        .pay { color: #e4393c; border-color: #f0bcbc; }
+        .cancel { color: #757575; }
+        .done { color: #2e7d32; border-color: #bcdcbf; }
+        .msg { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50;
+            padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+        .err { background: #fdecea; color: #c62828; border-left: 3px solid #e53935;
+            padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
     </style>
 </head>
 <body>
 <h2>我的订单</h2>
+<div class="msg" th:if="${msg}" th:text="${msg}"></div>
+<div class="err" th:if="${errMsg}" th:text="${errMsg}"></div>
 <div class="nav">
     <a href="/products">商品列表</a>
     <a href="/orders">我的订单</a>
@@ -54,6 +65,7 @@
         <th>总额</th>
         <th>状态</th>
         <th>下单时间</th>
+        <th>操作</th>
     </tr>
     </thead>
     <tbody>
@@ -68,10 +80,29 @@
                   th:text="${statusNames[o.orderStatus]}"></span>
         </td>
         <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}"></td>
+        <td>
+            <form class="op" method="post" action="/orders/status" th:if="${o.orderStatus == 1}">
+                <input type="hidden" name="orderId" th:value="${o.id}">
+                <input type="hidden" name="status" value="2">
+                <input type="hidden" name="pageNum" th:value="${page.pageNum}">
+                <button class="mini pay" type="submit">去支付</button>
+            </form>
+            <form class="op" method="post" action="/orders/status" th:if="${o.orderStatus == 1}">
+                <input type="hidden" name="orderId" th:value="${o.id}">
+                <input type="hidden" name="status" value="3">
+                <input type="hidden" name="pageNum" th:value="${page.pageNum}">
+                <button class="mini cancel" type="submit">取消</button>
+            </form>
+            <form class="op" method="post" action="/orders/status" th:if="${o.orderStatus == 2}">
+                <input type="hidden" name="orderId" th:value="${o.id}">
+                <input type="hidden" name="status" value="4">
+                <input type="hidden" name="pageNum" th:value="${page.pageNum}">
+                <button class="mini done" type="submit">确认收货</button>
+            </form>
+        </td>
     </tr>
     </tbody>
 </table>
-
 
 <div class="pager" th:if="${page.pages > 1}">
     <a th:if="${page.pageNum > 1}" th:href="'/orders?pageNum=' + ${page.pageNum - 1}">上一页</a>

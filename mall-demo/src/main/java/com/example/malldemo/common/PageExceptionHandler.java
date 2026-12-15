@@ -2,6 +2,7 @@ package com.example.malldemo.common;
 
 import com.example.malldemo.dto.ProductVO;
 import com.example.malldemo.exception.BusinessException;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -17,9 +18,11 @@ import java.nio.charset.StandardCharsets;
 @Slf4j
 public class PageExceptionHandler {
     @ExceptionHandler(BusinessException.class)
-    public String handleBusinessException (BusinessException e) {
-        log.warn("页面业务异常；{}",e.getMessage());
-        String msg= URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
-        return "redirect:/products?err=" + msg;
+    public String handleBusinessException(BusinessException e, HttpServletRequest request) {
+        log.warn("页面业务异常：{}", e.getMessage());
+        String msg = URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
+        String back = request.getRequestURI().startsWith("/orders") ? "/orders" : "/products";
+        return "redirect:" + back + "?err=" + msg;
     }
+
 }

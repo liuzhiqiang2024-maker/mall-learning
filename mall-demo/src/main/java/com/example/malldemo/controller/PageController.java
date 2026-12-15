@@ -1,13 +1,12 @@
 package com.example.malldemo.controller;
 
 import com.example.malldemo.auth.AuthInterceptor;
-import com.example.malldemo.dto.CreateOrderDTO;
-import com.example.malldemo.dto.LoginDTO;
-import com.example.malldemo.dto.LoginVO;
-import com.example.malldemo.dto.PageResult;
+import com.example.malldemo.dto.*;
 import com.example.malldemo.entity.Orders;
 
-import java.util.HashMap;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 import java.util.Map;
 import com.example.malldemo.exception.BusinessException;
 import com.example.malldemo.service.AuthService;
@@ -23,8 +22,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 @Controller
-public class PageController {
 
+public class PageController {
+    @Autowired
+    private AuthService authService;
+    @Autowired
+    private ProductService productService;
+    @Autowired
+    private OrderService orderService;
     private static final int TOKEN_MINUTES = 30;
     private static final Map<Integer,String> STATUS_NAMES=Map.of(
             0, "异常",
@@ -33,15 +38,7 @@ public class PageController {
             3, "已取消",
             4, "已完成"
     );
-    @GetMapping("/orders")
-    public String orders(@RequestAttribute(AuthInterceptor.ATTR_USER_ID) Long userId,
-                         @RequestParam(defaultValue = "1") Integer pageNum,
-                         Model model) {
-        PageResult<Orders> page = orderService.getOrderPage(pageNum, 10, userId);
-        model.addAttribute("page", page);
-        model.addAttribute("statusNames", STATUS_NAMES);
-        return "orders";
-    }
+
     @PostMapping("/logout")
     public String logout(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from("token", "")
@@ -53,14 +50,47 @@ public class PageController {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         return "redirect:/login";
     }
+    @PostMapping("/orders/status")
+    public String updateStatus(@RequestAttribute(AuthInterceptor.ATTR_USER_ID) Long userId,
+                               @RequestParam Long orderId,
+                               @RequestParam Integer status,
+                               @RequestParam(defaultValue = "1") Integer pageNum) {
+        OrderStatusUpdateDTO dto = new OrderStatusUpdateDTO();
+        dto.setOrderId(orderId);
+        dto.setStatus(status);
+        orderService.updateOrderStatus(dto, userId);
+
+        String act = switch (status) {
+            case 2 -> "支付成功";
+            case 3 -> "订单已取消";
+            case 4 -> "已确认收货";
+            default -> "操作成功";
+        };
+        String msg = URLEncoder.encode(act, StandardCharsets.UTF_8);
+        return "redirect:/orders?pageNum=" + pageNum + "&ok=" + msg;
+    }
+    @GetMapping("/orders")
+    public String orders(@RequestAttribute(AuthInterceptor.ATTR_USER_ID) Long userId,
+                         @RequestParam(defaultValue = "1") Integer pageNum,
+                         @RequestParam(required = false) String ok,
+                         @RequestParam(required = false) String err,
+                         Model model) {
+        PageResult<Orders> page = orderService.getOrderPage(pageNum, 10, userId);
+        model.addAttribute("page", page);
+        model.addAttribute("statusNames", STATUS_NAMES);
+        if (ok != null && !ok.isBlank()) {
+            model.addAttribute("msg", ok);
+        }
+        if (err != null && !err.isBlank()) {
+            model.addAttribute("errMsg", err);
+        }
+        return "orders";
+    }
 
 
-    @Autowired
-    private AuthService authService;
-    @Autowired
-    private ProductService productService;
-    @Autowired
-    private OrderService orderService;
+
+
+
     @PostMapping("/order/buy")
     public String buy(@RequestAttribute(AuthInterceptor.ATTR_USER_ID) Long userId,
                       @RequestParam Long productId,
