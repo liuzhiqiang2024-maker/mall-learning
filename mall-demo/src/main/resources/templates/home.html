@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>mall-demo</title>
+</head>
+<body>
+<h2>mall-demo 首页</h2>
+<p><a href="/products">进入商品列表 →</a></p>
+<p th:text="'当前登录用户 ID：' + ${userId}"></p>
+<p>这个页面能打开，说明 Cookie 里的 token 已经通过拦截器校验。</p>
+</body>
+</html>

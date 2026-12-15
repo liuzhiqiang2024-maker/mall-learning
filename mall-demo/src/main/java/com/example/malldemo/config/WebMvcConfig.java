@@ -14,6 +14,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // 默认拦截全部 MVC 路径。登录接口先放行，用户才能取得 token。
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/auth/login");
+                .excludePathPatterns("/auth/login","/login","/error","/css/**","/js/**","/images/**");
     }
 }

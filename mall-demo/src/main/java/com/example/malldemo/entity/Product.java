@@ -11,4 +11,5 @@ public class Product {
     private Integer stock;
     private Integer productStatus;
     private LocalDateTime createTime;
+    private String imageUrl;
 }

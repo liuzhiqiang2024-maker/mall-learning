@@ -6,10 +6,17 @@
 
     <!-- 下单时用这条查询读取商品当前单价及上架状态。 -->
     <select id="findById" resultType="com.example.malldemo.entity.Product">
-        SELECT id, product_name, price, stock, product_status, create_time
+        SELECT id, product_name, price, stock, product_status, create_time,image_url
         FROM product
         WHERE id = #{id}
     </select>
+    <!-- 商品列表页用，按 id 排序保证每次顺序一致 -->
+    <select id="findAll" resultType="com.example.malldemo.entity.Product">
+        SELECT id, product_name, price, stock, product_status, create_time,image_url
+        FROM product
+        ORDER BY id
+    </select>
+
 
     <!-- 库存检查和扣减在同一条 UPDATE 内完成。条件不匹配时，影响行数为 0。 -->
     <update id="deductStock">

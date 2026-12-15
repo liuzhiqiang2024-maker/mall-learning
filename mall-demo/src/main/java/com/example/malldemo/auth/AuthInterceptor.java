@@ -2,6 +2,7 @@ package com.example.malldemo.auth;
 
 import com.example.malldemo.exception.BusinessException;
 import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,18 +19,29 @@ public class AuthInterceptor implements HandlerInterceptor {
     private JwtUtil jwtUtil;
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
         }
 
-        String authorization = request.getHeader("Authorization");
-        if (authorization == null || authorization.isBlank()) {
+        // 接口用 Authorization 头，浏览器页面用 Cookie，两种都支持。
+        String token = request.getHeader("Authorization");
+        if (token == null || token.isBlank()) {
+            token = readCookie(request, "token");
+        }
+
+        if (token == null || token.isBlank()) {
+            // 浏览器访问页面时跳登录页；接口调用仍返回 JSON。
+            if (isPageRequest(request)) {
+                response.sendRedirect("/login");
+                return false;
+            }
             throw new BusinessException(401, "未登录，请先登录");
         }
 
+
         // 一次解析拿到全部信息：用户 ID 和角色，避免重复验签。
-        Claims claims = jwtUtil.parse(authorization);
+        Claims claims = jwtUtil.parse(token);
         if (claims == null) {
             throw new BusinessException(401, "登录已失效，请重新登录");
         }
@@ -58,4 +70,23 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         return true;
     }
+    /** 浏览器访问页面时 Accept 里带 text/html，据此区分页面请求和接口调用。 */
+    private boolean isPageRequest(HttpServletRequest request) {
+        String accept = request.getHeader("Accept");
+        return accept != null && accept.contains("text/html");
+    }
+
+    private String readCookie(HttpServletRequest request, String name) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return null;
+        }
+        for (Cookie c : cookies) {
+            if (name.equals(c.getName())) {
+                return c.getValue();
+            }
+        }
+        return null;
+    }
+
 }

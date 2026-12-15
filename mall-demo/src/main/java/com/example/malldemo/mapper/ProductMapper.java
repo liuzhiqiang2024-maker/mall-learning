@@ -4,9 +4,11 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.annotations.Mapper;
+import java.util.List;
 
 @Mapper
 public interface ProductMapper {
+    List <Product> findAll();
 
     // 对应 ProductMapper.xml 中的 findById。@Param 的名字和 SQL 里的 #{id} 对应。
     Product findById(@Param("id") Long id);

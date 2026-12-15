@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品列表 - mall-demo</title>
+    <style>
+        body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; padding: 24px; background: #f5f6f8; }
+        h2 { margin: 0 0 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .thumb { width: 100%; height: 160px; object-fit: contain;
+            background: #fafafa; border-radius: 6px; margin-bottom: 12px; padding: 8px;
+            box-sizing: border-box; }
+        .name { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .price { color: #e4393c; font-size: 20px; font-weight: 700; }
+        .stock { color: #8a8a8a; font-size: 12px; margin-top: 6px; }
+        .btn { width: 100%; margin-top: 12px; padding: 8px 0; background: #e4393c; color: #fff;
+            border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn:hover { background: #c9302c; }
+        .soldout { margin-top: 12px; color: #999; font-size: 13px; text-align: center; }
+        .msg { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50;
+            padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+
+    </style>
+
+
+</head>
+<body>
+<h2>商品列表</h2>
+<div class="msg" th:if="${msg}" th:text="${msg}"></div>
+
+
+
+<div class="grid">
+    <div class="card" th:each="p : ${products}">
+        <img class="thumb" th:src="${p.imageUrl}" th:alt="${p.productName}">
+        <div class="name" th:text="${p.productName}"></div>
+        <div class="price" th:text="'¥' + ${p.price}"></div>
+        <div class="stock" th:text="'库存 ' + ${p.stock}"></div>
+        <form method="post" action="/order/buy" th:if="${p.stock > 0}">
+            <input type="hidden" name="productId" th:value="${p.id}">
+            <input type="hidden" name="quantity" value="1">
+            <button class="btn" type="submit">立即购买</button>
+        </form>
+        <div class="soldout" th:if="${p.stock <= 0}">已售罄</div>
+
+
+    </div>
+</div>
+</body>
+</html>

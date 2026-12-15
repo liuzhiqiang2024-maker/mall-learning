@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - mall-demo</title>
+</head>
+<body>
+<h2>mall-demo 登录</h2>
+<p th:if="${error}" th:text="${error}" style="color:red"></p>
+
+<form method="post" action="/login">
+    <p>用户名：<input type="text" name="username"></p>
+    <p>密　码：<input type="password" name="password"></p>
+    <p><button type="submit">登录</button></p>
+</form>
+
+<hr>
+<p>演示账号：<b>tom / 123456</b>（管理员）　<b>jerry / 123456</b>（普通用户）</p>
+</body>
+</html>
