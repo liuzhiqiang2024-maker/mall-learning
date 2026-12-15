@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>我的订单 - mall-demo</title>
+    <style>
+        body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; padding: 24px; background: #f5f6f8; }
+        h2 { margin: 0 0 16px; }
+        .nav { margin-bottom: 20px; font-size: 14px; }
+        .nav a { margin-right: 16px; color: #5b7ce8; text-decoration: none; }
+        .nav a:hover { text-decoration: underline; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px;
+            overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        th, td { padding: 12px 14px; text-align: left; font-size: 14px; border-bottom: 1px solid #eee; }
+        th { background: #fafafa; color: #666; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        .money { color: #e4393c; font-weight: 600; }
+        .tag { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+        .s1 { background: #fff3e0; color: #ef6c00; }
+        .s2 { background: #e3f2fd; color: #1565c0; }
+        .s3 { background: #f5f5f5; color: #757575; }
+        .s4 { background: #e8f5e9; color: #2e7d32; }
+        .empty { background: #fff; padding: 40px; text-align: center; color: #999;
+            border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .pager { margin-top: 20px; font-size: 14px; }
+        .pager a { color: #5b7ce8; text-decoration: none; margin-right: 12px; }
+        .pager span { color: #666; }
+        .logout { display: inline; }
+        .logout button { background: none; border: none; color: #5b7ce8; cursor: pointer;
+            font-size: 14px; padding: 0; }
+        .logout button:hover { text-decoration: underline; }
+
+    </style>
+</head>
+<body>
+<h2>我的订单</h2>
+<div class="nav">
+    <a href="/products">商品列表</a>
+    <a href="/orders">我的订单</a>
+    <form class="logout" method="post" action="/logout">
+        <button type="submit">退出登录</button>
+    </form>
+</div>
+
+<div class="empty" th:if="${#lists.isEmpty(page.records)}">还没有订单，去商品列表看看</div>
+
+<table th:if="${!#lists.isEmpty(page.records)}">
+    <thead>
+    <tr>
+        <th>订单号</th>
+        <th>商品</th>
+        <th>单价</th>
+        <th>数量</th>
+        <th>总额</th>
+        <th>状态</th>
+        <th>下单时间</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="o : ${page.records}">
+        <td th:text="${o.id}"></td>
+        <td th:text="${o.productName}"></td>
+        <td th:text="'¥' + ${o.unitPrice}"></td>
+        <td th:text="${o.quantity}"></td>
+        <td class="money" th:text="'¥' + ${o.totalPrice}"></td>
+        <td>
+            <span class="tag" th:classappend="'s' + ${o.orderStatus}"
+                  th:text="${statusNames[o.orderStatus]}"></span>
+        </td>
+        <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}"></td>
+    </tr>
+    </tbody>
+</table>
+
+
+<div class="pager" th:if="${page.pages > 1}">
+    <a th:if="${page.pageNum > 1}" th:href="'/orders?pageNum=' + ${page.pageNum - 1}">上一页</a>
+    <span th:text="'第 ' + ${page.pageNum} + ' / ' + ${page.pages} + ' 页，共 ' + ${page.total} + ' 条'"></span>
+    <a th:if="${page.pageNum < page.pages}" th:href="'/orders?pageNum=' + ${page.pageNum + 1}">下一页</a>
+</div>
+</body>
+</html>

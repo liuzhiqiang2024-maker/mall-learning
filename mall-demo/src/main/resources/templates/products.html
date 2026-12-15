@@ -22,6 +22,15 @@
             padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
         .err { background: #fdecea; color: #c62828; border-left: 3px solid #e53935;
             padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+        .nav { margin-bottom: 20px; font-size: 14px; }
+        .nav a { margin-right: 16px; color: #5b7ce8; text-decoration: none; }
+        .nav a:hover { text-decoration: underline; }
+        .logout { display: inline; }
+        .logout button { background: none; border: none; color: #5b7ce8; cursor: pointer;
+            font-size: 14px; padding: 0; }
+        .logout button:hover { text-decoration: underline; }
+
+
 
 
     </style>
@@ -32,6 +41,18 @@
 <h2>商品列表</h2>
 <div class="msg" th:if="${msg}" th:text="${msg}"></div>
 <div class="err" th:if="${errMsg}" th:text="${errMsg}"></div>
+<div class="nav">
+    <a href="/products">商品列表</a>
+    <a href="/orders">我的订单</a>
+    <form class="logout" method="post" action="/logout">
+        <button type="submit">退出登录</button>
+    </form>
+</div>
+
+
+
+
+
 
 
 <div class="grid">

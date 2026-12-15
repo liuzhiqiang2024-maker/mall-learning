@@ -4,6 +4,11 @@ import com.example.malldemo.auth.AuthInterceptor;
 import com.example.malldemo.dto.CreateOrderDTO;
 import com.example.malldemo.dto.LoginDTO;
 import com.example.malldemo.dto.LoginVO;
+import com.example.malldemo.dto.PageResult;
+import com.example.malldemo.entity.Orders;
+
+import java.util.HashMap;
+import java.util.Map;
 import com.example.malldemo.exception.BusinessException;
 import com.example.malldemo.service.AuthService;
 import com.example.malldemo.service.OrderService;
@@ -17,11 +22,38 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
-
 @Controller
 public class PageController {
 
     private static final int TOKEN_MINUTES = 30;
+    private static final Map<Integer,String> STATUS_NAMES=Map.of(
+            0, "异常",
+            1, "待付款",
+            2, "已支付",
+            3, "已取消",
+            4, "已完成"
+    );
+    @GetMapping("/orders")
+    public String orders(@RequestAttribute(AuthInterceptor.ATTR_USER_ID) Long userId,
+                         @RequestParam(defaultValue = "1") Integer pageNum,
+                         Model model) {
+        PageResult<Orders> page = orderService.getOrderPage(pageNum, 10, userId);
+        model.addAttribute("page", page);
+        model.addAttribute("statusNames", STATUS_NAMES);
+        return "orders";
+    }
+    @PostMapping("/logout")
+    public String logout(HttpServletResponse response) {
+        ResponseCookie cookie = ResponseCookie.from("token", "")
+                .httpOnly(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(0)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        return "redirect:/login";
+    }
+
 
     @Autowired
     private AuthService authService;
