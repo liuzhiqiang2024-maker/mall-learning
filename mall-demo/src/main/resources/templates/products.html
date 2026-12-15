@@ -20,6 +20,9 @@
         .soldout { margin-top: 12px; color: #999; font-size: 13px; text-align: center; }
         .msg { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50;
             padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+        .err { background: #fdecea; color: #c62828; border-left: 3px solid #e53935;
+            padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+
 
     </style>
 
@@ -28,7 +31,7 @@
 <body>
 <h2>商品列表</h2>
 <div class="msg" th:if="${msg}" th:text="${msg}"></div>
-
+<div class="err" th:if="${errMsg}" th:text="${errMsg}"></div>
 
 
 <div class="grid">
@@ -37,6 +40,8 @@
         <div class="name" th:text="${p.productName}"></div>
         <div class="price" th:text="'¥' + ${p.price}"></div>
         <div class="stock" th:text="'库存 ' + ${p.stock}"></div>
+
+
         <form method="post" action="/order/buy" th:if="${p.stock > 0}">
             <input type="hidden" name="productId" th:value="${p.id}">
             <input type="hidden" name="quantity" value="1">
@@ -48,4 +53,5 @@
     </div>
 </div>
 </body>
+
 </html>

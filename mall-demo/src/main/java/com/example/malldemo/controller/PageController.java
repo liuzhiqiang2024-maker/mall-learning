@@ -40,13 +40,19 @@ public class PageController {
         return "redirect:/products?buy=ok";
     }
     @GetMapping("/products")
-    public String products(@RequestParam(required = false) String buy, Model model) {
+    public String products(@RequestParam(required = false) String buy,
+                           @RequestParam(required = false) String err,
+                           Model model) {
         model.addAttribute("products", productService.listAll());
         if ("ok".equals(buy)) {
             model.addAttribute("msg", "下单成功");
         }
+        if (err != null && !err.isBlank()) {
+            model.addAttribute("errMsg", err);
+        }
         return "products";
     }
+
 
 
     @GetMapping("/login")
